@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/campuseats-lockup-white.png">
-    <img src="assets/branding/campuseats-lockup-color.png" alt="CampusEats" width="400">
-  </picture>
+  <img src="assets/branding/campuseats-lockup-white-bg.png" alt="CampusEats" width="600">
 </p>
 
 <p align="center"><strong>Your campus. Your next bite.</strong></p>
