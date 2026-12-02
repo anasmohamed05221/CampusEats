@@ -18,7 +18,7 @@ class CartButton extends StatelessWidget {
         isLabelVisible: count > 0,
         backgroundColor: AppColors.white,
         textColor: AppColors.purple,
-        child: const Icon(Icons.shopping_bag_outlined),
+        child: const Icon(Icons.shopping_cart_outlined),
       ),
     );
   }
