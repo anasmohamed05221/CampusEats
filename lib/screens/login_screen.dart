@@ -20,9 +20,10 @@ class _LoginScreenState extends State<LoginScreen> {
       FocusScope.of(context).unfocus();
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('login successful!')));
+      final email = emailController.text.trim();
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const HomeScreen()),
+        MaterialPageRoute(builder: (context) => HomeScreen(email: email)),
       );
     }
   }

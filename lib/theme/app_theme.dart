@@ -15,6 +15,17 @@ final appTheme = ThemeData(
     error: AppColors.error,
   ),
   scaffoldBackgroundColor: AppColors.white,
+  bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    backgroundColor: AppColors.white,
+    selectedItemColor: AppColors.purple,
+    unselectedItemColor: AppColors.gray,
+    selectedLabelStyle: TextStyle(
+      fontFamily: 'WorkSans',
+      fontWeight: FontWeight.w600,
+    ),
+    unselectedLabelStyle: TextStyle(fontFamily: 'WorkSans'),
+    elevation: 4,
+  ),
   textTheme: const TextTheme(
     titleLarge: TextStyle(
       fontSize: 24,

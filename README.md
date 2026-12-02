@@ -9,13 +9,19 @@
 
 CampusEats is a student project for **Professional Training in Mobile Applications (Flutter), Semester 5**. The concept helps students browse cafeteria food and plan pickup between lectures.
 
-This version covers our weekly UI assignments: a login form, a home menu, and an item details screen. It uses local sample data and images. Login demonstrates input validation; it does not authenticate accounts. Ordering, pickup scheduling, payments, and a backend are outside the current implementation.
+This version demonstrates the complete cafeteria flow: login, browse food, add to cart, select a pickup time, place a demo order, and view order history. It uses local sample data and images. Login validates input without authenticating an account, and checkout simulates an order without sending a real order or payment. Cart and order history are stored in memory for the current session and reset on logout or app restart.
 
 ## What's included
 
 - **Login:** email and password controllers, validation, error messages, password visibility, and a success message.
 - **Home:** a purple app bar and a scrollable menu with four food items, photos, descriptions, and sample prices in EGP.
-- **Details:** the selected item's image, title, description, and price, with a back button.
+- **Details:** the selected item's image, title, description, price, and Add to cart button.
+- **Cart:** quantity controls, item removal, a running total, and a cart badge counting all quantities.
+- **Checkout:** select a future pickup slot within the next hour, then confirm the demo order.
+- **Confirmation:** review the order and pickup time, then return to the menu or view orders.
+- **Orders:** see confirmed orders, their item quantities, totals, and pickup times, newest first.
+- **Profile:** see the email used at login and log out.
+- **Bottom navigation:** Home, Orders, and Profile, with the cart in the app bar.
 - **Branding:** CampusEats logo assets, Work Sans, and a shared theme.
 
 The code uses basic Flutter widgets and Dart concepts from our lectures, keeping it easy for the team to read and explain.
@@ -55,7 +61,13 @@ Resize the Mac window to a phone-like width to preview the mobile layout. Platfo
 3. Enter `student@example.com` and `123456` to continue. These are example inputs, not registered credentials.
 4. Tap the eye icon to show or hide the password.
 5. After login, tap any menu item to open its details.
-6. Use the details back arrow to return Home. Home does not return to Login.
+6. Add the same item twice: the cart badge counts two items, but the cart has one row with quantity two.
+7. Open the cart, adjust quantities, and tap **Choose pickup time**.
+8. Select a pickup slot and tap **Place order** to see confirmation.
+9. Tap **View orders** to see the order history. The cart is now empty.
+10. Switch between Home, Orders, and Profile. Profile shows your login email; logging out clears the session.
+
+Home does not navigate back to Login. Back from Details returns to Home. Cancelling checkout keeps the cart unchanged.
 
 While `flutter run` is active, press **r** for hot reload, **R** for hot restart, or **q** to stop. After adding new assets, stop and run the app again.
 
@@ -65,39 +77,68 @@ While `flutter run` is active, press **r** for hot reload, **R** for hot restart
 lib/
 ├── main.dart                  # Starts the app and applies the theme
 ├── models/
-│   └── food_item.dart         # Data stored for one food item
+│   ├── food_item.dart         # One menu item
+│   ├── cart_item.dart         # A food item and its quantity
+│   └── food_order.dart        # A completed order snapshot
 ├── data/
-│   └── menu_items.dart        # The four sample menu items
+│   ├── menu_items.dart        # The four sample menu items
+│   └── app_session.dart       # Cart, totals, and orders for one session
 ├── screens/
-│   ├── login_screen.dart     # Form, controllers, and validation
-│   ├── home_screen.dart      # Menu built with ListView.builder
-│   └── details_screen.dart   # One reusable screen for any food item
+│   ├── login_screen.dart      # Form, controllers, and validation
+│   ├── home_screen.dart       # Session owner and bottom navigation
+│   ├── menu_screen.dart       # Food list
+│   ├── details_screen.dart    # Food details and Add to cart
+│   ├── cart_screen.dart       # Quantity controls and total
+│   ├── checkout_screen.dart   # Pickup selection and order submission
+│   ├── confirmation_screen.dart
+│   ├── orders_screen.dart     # Confirmed order history
+│   └── profile_screen.dart    # Email and logout
+├── widgets/
+│   ├── cart_button.dart       # App-bar cart icon and quantity badge
+│   ├── empty_state.dart       # Empty cart/order messages
+│   └── order_summary.dart     # Item quantities, prices, and total
+├── utils/
+│   └── format_pickup.dart     # Local date and pickup time display
 └── theme/
-    ├── app_colors.dart       # Shared color palette
-    └── app_theme.dart        # Text, fields, buttons, cards, and app bars
+    ├── app_colors.dart        # Shared color palette
+    └── app_theme.dart         # Shared styles
 
 assets/
-├── branding/                 # Purple and white logos and wordmarks
-├── fonts/                    # Work Sans and its license
-└── images/                   # Local food photos
+├── branding/                  # Logos and wordmarks
+├── fonts/                     # Work Sans and its license
+└── images/                    # Local food photos
 
 test/
-└── widget_test.dart          # Validation, layout, and navigation checks
+├── app_session_test.dart      # Quantities, totals, order snapshots
+├── cart_flow_test.dart        # Full shopping flow and logout
+└── widget_test.dart           # Login, navigation, and layout checks
 ```
 
-**Suggested reading order:** `main.dart` → `food_item.dart` → `menu_items.dart` → the three screens → the theme.
+**Suggested reading order:** `main.dart` → the models → `app_session.dart` → `home_screen.dart` → the other screens.
+
+### How the data works
+
+- Home creates one `AppSession` and passes it to Details, Cart, and Checkout through constructor arguments.
+- `AppSession` uses plain lists and methods. Getters calculate the cart quantity and total with simple loops.
+- Screens use `setState` after cart changes. When a pushed screen closes, the caller refreshes its badge.
+- Checkout copies the cart into an order before clearing it, so later cart changes cannot change an old order.
+- There are no global variables, database, or extra state-management packages.
 
 ### Navigation
 
 ```text
-Login ── valid form ──> Home ── tap food ──> Details
-                        ↑                    │
-                        └──── back arrow ────┘
+Login → Home → Details → Cart → Checkout → Confirmation
+         ↕                                  ↓
+       Orders ←──────────────────────── View orders
+         ↕
+       Profile → Log out → Login
 ```
 
 - `Navigator.pushReplacement` replaces Login with Home.
-- `Navigator.push` opens Details above Home.
-- `Navigator.pop` closes Details and returns Home.
+- `Navigator.push` opens Details, Cart, Checkout, and Confirmation.
+- `Navigator.pop` returns to the previous screen; it can also return a result.
+- Checkout returns its new order through Cart (and Details, if open) to Home. Home then opens Confirmation, so Back never reopens the submitted checkout.
+- `Navigator.pushAndRemoveUntil` opens Login on logout and removes the old session's screens.
 
 ## Working together
 
