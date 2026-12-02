@@ -1,9 +1,14 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import 'home_screen.dart';
+import '../auth/auth_errors.dart';
+import '../utils/form_validators.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final FirebaseAuth auth;
+
+  const LoginScreen({super.key, required this.auth});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -14,17 +19,35 @@ class _LoginScreenState extends State<LoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   bool isPasswordVisible = false;
+  bool isLoading = false;
 
-  void login() {
-    if (formKey.currentState!.validate()) {
-      FocusScope.of(context).unfocus();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('login successful!')));
-      final email = emailController.text.trim();
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => HomeScreen(email: email)),
+  Future<void> login() async {
+    if (isLoading || !formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      isLoading = true;
+    });
+    try {
+      await widget.auth.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text,
       );
+      // AuthGate opens Home (or email verification) when the stream changes.
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to log in. Please try again.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
@@ -76,16 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Reserve a line so errors do not move the form.
                       helperText: ' ',
                     ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                          .hasMatch(value.trim())) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
+                    validator: validateEmail,
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
@@ -113,18 +127,27 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                       ),
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
-                      }
-                      if (value.length < 6) {
-                        return 'Use at least 6 characters';
-                      }
-                      return null;
-                    },
+                    validator: validatePassword,
                   ),
                   const SizedBox(height: 28),
-                  ElevatedButton(onPressed: login, child: const Text('Log in')),
+                  ElevatedButton(
+                    onPressed: isLoading ? null : login,
+                    child: Text(isLoading ? 'Logging in...' : 'Log in'),
+                  ),
+                  TextButton(
+                    onPressed: isLoading
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    RegisterScreen(auth: widget.auth),
+                              ),
+                            );
+                          },
+                    child: const Text('Create account'),
+                  ),
                 ],
               ),
             ),

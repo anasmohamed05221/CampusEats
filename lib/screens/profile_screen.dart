@@ -3,8 +3,14 @@ import 'package:flutter/material.dart';
 class ProfileScreen extends StatelessWidget {
   final String email;
   final VoidCallback onLogout;
+  final bool isLoggingOut;
 
-  const ProfileScreen({super.key, required this.email, required this.onLogout});
+  const ProfileScreen({
+    super.key,
+    required this.email,
+    required this.onLogout,
+    this.isLoggingOut = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +37,14 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'This is a demo account. Your cart and orders are kept for this session only and clear when you log out or restart the app.',
+            'Your email is verified. Your cart and orders are kept for this session only and clear when you log out or restart the app. Your account stays registered.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 32),
           ElevatedButton.icon(
-            onPressed: onLogout,
+            onPressed: isLoggingOut ? null : onLogout,
             icon: const Icon(Icons.logout),
-            label: const Text('Log out'),
+            label: Text(isLoggingOut ? 'Logging out...' : 'Log out'),
           ),
         ],
       ),

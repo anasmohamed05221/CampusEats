@@ -5,15 +5,21 @@
 <p align="center"><strong>Your campus. Your next bite.</strong></p>
 <p align="center">A simple, phone-first Flutter UI for a university cafeteria.</p>
 
+## Optional Firebase branch
+
+This branch prepares Firebase Authentication for a possible future requirement. **Do not merge it until the instructor confirms.** `main` remains the offline submission.
+
+Registration, verified email sign-in, session restoration and sign-out are implemented. A real Firebase project still needs to be connected; local emulator mode is configured for testing without a cloud account. Follow [Firebase setup](docs/FIREBASE_SETUP.md) before running this branch. The screenshots and submitted documents show the original offline demo.
+
 ## About
 
 CampusEats is a student project for **Professional Training in Mobile Applications (Flutter), Semester 5**. The concept helps students browse cafeteria food and plan pickup between lectures.
 
-This version demonstrates the complete cafeteria flow: login, browse food, add to cart, select a pickup time, place a demo order, and view order history. It uses local sample data and images. Login validates input without authenticating an account, and checkout simulates an order without sending a real order or payment. Cart and order history are stored in memory for the current session and reset on logout or app restart.
+This version demonstrates the complete cafeteria flow: login, browse food, add to cart, select a pickup time, place a demo order, and view order history. It uses local sample data and images. Login uses Firebase Authentication on this branch. Checkout still simulates an order without sending a real cafeteria order or payment. Cart and order history are stored in memory for the current session and reset on logout or app restart.
 
 ## What's included
 
-- **Login:** email and password controllers, validation, error messages, password visibility, and a success message.
+- **Authentication:** registration, email/password sign-in, email verification, error messages, password visibility, remembered sign-in and sign-out.
 - **Home:** a purple app bar and a scrollable menu with four food items, photos, descriptions, and sample prices in EGP.
 - **Details:** the selected item's image, title, description, price, and Add to cart button.
 - **Cart:** quantity controls, item removal, a running total, and a cart badge counting all quantities.
@@ -38,7 +44,7 @@ The current project was checked with **Flutter 3.47.8 / Dart 3.13.7**. Use the s
 
 ### Setup
 
-Clone this repository using its GitHub **Code** button's URL, then open the project folder in your terminal:
+Clone this repository using its GitHub **Code** button's URL, then open the project folder in your terminal. For this branch, complete [Firebase setup](docs/FIREBASE_SETUP.md) first:
 
 ```bash
 flutter pub get
@@ -58,7 +64,7 @@ Resize the Mac window to a phone-like width to preview the mobile layout. Platfo
 
 1. Submit empty fields to see the required-field messages.
 2. Try an invalid email or a password shorter than six characters.
-3. Enter `student@example.com` and `123456` to continue. These are example inputs, not registered credentials.
+3. On this branch, create an account and verify its email before signing in. Arbitrary example credentials are not accepted by Firebase.
 4. Tap the eye icon to show or hide the password.
 5. After login, tap any menu item to open its details.
 6. Add the same item twice: the cart badge counts two items, but the cart has one row with quantity two.
@@ -75,7 +81,7 @@ While `flutter run` is active, press **r** for hot reload, **R** for hot restart
 
 ```text
 lib/
-├── main.dart                  # Starts the app and applies the theme
+├── main.dart                  # Initializes Firebase and starts AuthGate
 ├── models/
 │   ├── food_item.dart         # One menu item
 │   ├── cart_item.dart         # A food item and its quantity
@@ -84,7 +90,9 @@ lib/
 │   ├── menu_items.dart        # The four sample menu items
 │   └── app_session.dart       # Cart, totals, and orders for one session
 ├── screens/
-│   ├── login_screen.dart      # Form, controllers, and validation
+│   ├── login_screen.dart      # Validated Firebase sign-in
+│   ├── register_screen.dart   # Account creation
+│   ├── verify_email_screen.dart # Email verification
 │   ├── home_screen.dart       # Session owner and bottom navigation
 │   ├── menu_screen.dart       # Food list
 │   ├── details_screen.dart    # Food details and Add to cart
@@ -111,7 +119,8 @@ assets/
 test/
 ├── app_session_test.dart      # Quantities, totals, order snapshots
 ├── cart_flow_test.dart        # Full shopping flow and logout
-└── widget_test.dart           # Login, navigation, and layout checks
+├── widget_test.dart           # Login, navigation, and layout checks
+└── firebase_auth_test.dart    # Auth routing, verification, and failures
 ```
 
 **Suggested reading order:** `main.dart` → the models → `app_session.dart` → `home_screen.dart` → the other screens.
@@ -134,11 +143,11 @@ Login → Home → Details → Cart → Checkout → Confirmation
        Profile → Log out → Login
 ```
 
-- `Navigator.pushReplacement` replaces Login with Home.
+- `AuthGate` uses Firebase auth state to choose Login, Verification or Home. A changed account or verification state clears old routes.
 - `Navigator.push` opens Details, Cart, Checkout, and Confirmation.
 - `Navigator.pop` returns to the previous screen; it can also return a result.
 - Checkout returns its new order through Cart (and Details, if open) to Home. Home then opens Confirmation, so Back never reopens the submitted checkout.
-- `Navigator.pushAndRemoveUntil` opens Login on logout and removes the old session's screens.
+- Firebase sign-out makes `AuthGate` open Login and remove the old session's screens.
 
 ## Working together
 
