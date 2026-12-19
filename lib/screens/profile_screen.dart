@@ -37,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Your email is verified. Your cart and orders are kept for this session only and clear when you log out or restart the app. Your account stays registered.',
+            'Your email is verified. Orders are saved to your account. Your cart is cleared on logout.',
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: 32),

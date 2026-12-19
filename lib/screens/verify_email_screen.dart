@@ -69,6 +69,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       await widget.auth.currentUser!.reload();
       if (!mounted) return;
       if (widget.auth.currentUser!.emailVerified) {
+        await widget.auth.currentUser!.getIdToken(true);
+        if (!mounted) return;
         widget.onVerified();
       } else {
         setState(() {

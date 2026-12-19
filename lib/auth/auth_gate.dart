@@ -1,7 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../screens/home_screen.dart';
+import '../data/firestore_store.dart';
 import '../screens/login_screen.dart';
 import '../screens/verify_email_screen.dart';
 import '../theme/app_theme.dart';
@@ -9,7 +11,9 @@ import '../theme/app_theme.dart';
 class AuthGate extends StatefulWidget {
   final FirebaseAuth auth;
 
-  const AuthGate({super.key, required this.auth});
+  final FirebaseFirestore? database;
+
+  const AuthGate({super.key, required this.auth, this.database});
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -46,7 +50,13 @@ class _AuthGateState extends State<AuthGate> {
             },
           );
         } else {
-          page = HomeScreen(email: user.email!, onLogout: widget.auth.signOut);
+          page = HomeScreen(
+            email: user.email!,
+            onLogout: widget.auth.signOut,
+            store: widget.database == null
+                ? null
+                : FirestoreStore(database: widget.database!, uid: user.uid),
+          );
         }
 
         return MaterialApp(

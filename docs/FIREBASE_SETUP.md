@@ -1,6 +1,6 @@
-# Optional Firebase Authentication branch
+# Firebase Authentication and Firestore
 
-This work belongs to `feature/firebase-auth`. Keep `main` as the working offline submission. Merge only if the instructor confirms that Firebase is required.
+The instructor confirmed Firebase is required on 19 December 2026. CampusEats is connected to the Firebase project described below.
 
 ## Current scope
 
@@ -8,16 +8,16 @@ This work belongs to `feature/firebase-auth`. Keep `main` as the working offline
 - Email verification before opening the menu, including resend and recheck.
 - Auth-state routing, remembered sign-in and Firebase sign-out.
 - Helpful errors for incorrect credentials, duplicate emails and network failures.
-- The cart, menu and orders remain local. Firebase Auth does not save order history.
+- Firestore stores profiles and confirmed orders under users/{uid}/orders/{orderId}. The cart and menu remain local.
 
-**A cloud project is not connected yet.** `lib/firebase_options.dart` deliberately reports that setup is required. FlutterFire CLI replaces that file with the real client configuration when a project is selected. There are no invented cloud credentials and no fallback that silently accepts a password.
+**Connected project:** `campuseats-anas-2026`. FlutterFire generated client configuration for Android, iOS, macOS and web. Email/password is enabled, and the owner-only Firestore rules are deployed. The default database is Standard edition in `nam5`, on the free tier.
 
 ## Try it without a cloud account
 
-The Firebase Authentication emulator runs locally and sends no real verification emails. From the project folder, start it in one terminal:
+The Firebase Authentication and Firestore emulators run locally and send no real verification emails. From the project folder, start it in one terminal:
 
 ```bash
-npm exec --yes --package firebase-tools -- firebase emulators:start --only auth --project demo-campuseats
+npm exec --yes --package firebase-tools -- firebase emulators:start --only auth,firestore --project demo-campuseats
 ```
 
 In another terminal:
@@ -45,10 +45,12 @@ The emulator must stay running. Its test accounts disappear when it stops unless
 
 Android emulators use `10.0.2.2` to reach your computer. Other local targets use `127.0.0.1`. For a physical device on your network, supply the host computer's reachable address with `--dart-define=AUTH_EMULATOR_HOST=...` and configure the emulator host accordingly.
 
-## Connect a real Firebase project later
+## Cloud configuration reference
+
+Use these steps if recreating the Firebase project. The shared project is already configured.
 
 1. Create a project in the [Firebase Console](https://console.firebase.google.com/). Google Analytics is not needed for this assignment.
-2. Under **Authentication**, enable **Email/Password** sign-in.
+2. Under **Authentication**, enable **Email/Password** sign-in. Create a Cloud Firestore database in production mode.
 3. Install the official CLI tools and sign into your account:
 
 ```bash
@@ -67,32 +69,31 @@ flutterfire configure --project=YOUR_PROJECT_ID --platforms=android,ios,macos,we
 
 This generates the real `lib/firebase_options.dart` and platform configuration. Keep the app IDs matched to this project. Do not copy Gradle versions from a lecture over the current working versions.
 
-5. Run without the emulator flag:
+5. Publish the owner-only Firestore rules with `firebase deploy --only firestore:rules --project YOUR_PROJECT_ID`. Run without the emulator flag:
 
 ```bash
 flutter run -d macos
 ```
 
-6. Before merging, test with an email inbox you own: register, open the verification email, recheck, sign out, sign in, and restart to confirm session restoration. Verify at least the platform required by the instructor.
+6. Test with an email inbox you own: register, open the verification email, recheck, sign out, sign in, and restart to confirm session restoration. Verify at least the platform required by the instructor.
 
-macOS has outgoing networking and Keychain Sharing entitlements in this branch. Keychain Sharing requires Apple development signing. This machine currently has no code-signing identity, so the native macOS build cannot run until you add your Apple ID in Xcode and select a development team under Runner > Signing & Capabilities. Use the web command above while that is pending. For an Apple device build, configure your own development team/signing in Xcode as needed. Android has internet permission and a minimum API level of at least 24. Local HTTP is allowed only in Android debug/profile manifests for emulator use.
+macOS has outgoing networking and Keychain Sharing entitlements. Keychain Sharing requires Apple development signing. This machine currently has no code-signing identity, so the native macOS build cannot run until you add your Apple ID in Xcode and select a development team under Runner > Signing & Capabilities. Use the web command above while that is pending. For an Apple device build, configure your own development team/signing in Xcode as needed. Android has internet permission and a minimum API level of at least 24. Local HTTP is allowed only in Android debug/profile manifests for emulator use.
 
 The generated Flutter client config contains project identifiers, not an administrator credential. Do not add service-account JSON or private keys to the repository.
 
-## Before this branch is ready to merge
+## Manual verification
 
-- Create/select a real Firebase project, enable Email/Password and run FlutterFire configuration.
+- Completed: created the Firebase project, enabled Email/Password, configured FlutterFire and deployed Firestore rules.
 - Test real registration and verification with an inbox you own.
 - Configure Apple development signing if macOS or iOS is part of the submission.
-- Get the instructor's confirmation that Firebase is required. Nothing in this branch changes that decision.
+- Verify that order history survives logout and that a second account cannot access the first account’s orders.
 
 ## Verification status
 
-- Unit/widget tests cover registration, verification gating, auth failures, restored users, logout and the existing cart flow.
+- All 19 unit/widget tests pass, including Firestore order persistence, registration, verification gating, auth failures, restored users, logout and the existing cart flow.
 - The local Authentication emulator starts successfully, and the web application compiles.
 - The native integration test is included, but is not verified here: the macOS build requires an Apple development signing identity that this machine does not have.
-- Browser automation was unavailable, so the live browser flow still needs a manual test.
-- Live Firebase configuration and a real verification-email test remain pending.
+- Live registration and password sign-in succeeded with a disposable account. Firestore rejected an unverified user; the disposable account was removed. Real email verification and verified order persistence still require a manual app test.
 
 ## Tests
 
@@ -117,6 +118,7 @@ This test creates a disposable emulator account, verifies it through the emulato
 - `lib/screens/register_screen.dart`: validate fields and matching passwords, then create the account.
 - `lib/screens/verify_email_screen.dart`: send verification, reload the user and check `emailVerified`.
 - `lib/auth/auth_errors.dart`: turn Firebase error codes into short messages.
+- `lib/data/firestore_store.dart`: save profiles and confirmed orders, and listen to order history.
 - `lib/utils/form_validators.dart`: shared form validation.
 
 The test-only `firebase_auth_mocks` dependency lets widget tests run without a cloud project. The app itself uses the real Firebase instance.

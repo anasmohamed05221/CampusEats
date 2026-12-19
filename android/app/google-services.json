@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "489248551372",
+    "project_id": "campuseats-anas-2026",
+    "storage_bucket": "campuseats-anas-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:489248551372:android:fa28f1fe6d09a7044f6d69",
+        "android_client_info": {
+          "package_name": "com.example.campuseats"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlu9w4b-lMDcH0z19IKamHmUB9FD_VIDI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

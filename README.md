@@ -5,17 +5,17 @@
 <p align="center"><strong>Your campus. Your next bite.</strong></p>
 <p align="center">A simple, phone-first Flutter UI for a university cafeteria.</p>
 
-## Optional Firebase branch
+## Firebase integration
 
-This branch prepares Firebase Authentication for a possible future requirement. **Do not merge it until the instructor confirms.** `main` remains the offline submission.
+Firebase is a confirmed course requirement. CampusEats uses Authentication and Firestore. The Firebase project is connected. Email verification and the complete live checkout still need a manual test.
 
-Registration, verified email sign-in, session restoration and sign-out are implemented. A real Firebase project still needs to be connected; local emulator mode is configured for testing without a cloud account. Follow [Firebase setup](docs/FIREBASE_SETUP.md) before running this branch. The screenshots and submitted documents show the original offline demo.
+Registration, verified email sign-in, session restoration and sign-out are implemented. The app connects to the CampusEats Firebase project; local emulator mode is available for testing. See [Firebase setup](docs/FIREBASE_SETUP.md) for configuration and testing. The updated [project documentation (PDF)](output/pdf/CampusEats_Project_Documentation.pdf) includes the authentication and checkout screens.
 
 ## About
 
 CampusEats is a student project for **Professional Training in Mobile Applications (Flutter), Semester 5**. The concept helps students browse cafeteria food and plan pickup between lectures.
 
-This version demonstrates the complete cafeteria flow: login, browse food, add to cart, select a pickup time, place a demo order, and view order history. It uses local sample data and images. Login uses Firebase Authentication on this branch. Checkout still simulates an order without sending a real cafeteria order or payment. Cart and order history are stored in memory for the current session and reset on logout or app restart.
+This version demonstrates the complete cafeteria flow: login, browse food, add to cart, select a pickup time, place a demo order, and view order history. It uses local sample data and images. Login uses Firebase Authentication. Checkout still simulates an order without sending a real cafeteria order or payment. Cart is stored in memory. Confirmed orders and the student profile are saved in Firestore.
 
 ## What's included
 
@@ -44,7 +44,7 @@ The current project was checked with **Flutter 3.47.8 / Dart 3.13.7**. Use the s
 
 ### Setup
 
-Clone this repository using its GitHub **Code** button's URL, then open the project folder in your terminal. For this branch, complete [Firebase setup](docs/FIREBASE_SETUP.md) first:
+Clone this repository using its GitHub **Code** button's URL, then open the project folder in your terminal. The Firebase client configuration is included. See [Firebase setup](docs/FIREBASE_SETUP.md) for platform requirements and emulator testing.
 
 ```bash
 flutter pub get
@@ -64,14 +64,14 @@ Resize the Mac window to a phone-like width to preview the mobile layout. Platfo
 
 1. Submit empty fields to see the required-field messages.
 2. Try an invalid email or a password shorter than six characters.
-3. On this branch, create an account and verify its email before signing in. Arbitrary example credentials are not accepted by Firebase.
+3. Create an account and verify its email before signing in. Arbitrary example credentials are not accepted by Firebase.
 4. Tap the eye icon to show or hide the password.
 5. After login, tap any menu item to open its details.
 6. Add the same item twice: the cart badge counts two items, but the cart has one row with quantity two.
 7. Open the cart, adjust quantities, and tap **Choose pickup time**.
 8. Select a pickup slot and tap **Place order** to see confirmation.
 9. Tap **View orders** to see the order history. The cart is now empty.
-10. Switch between Home, Orders, and Profile. Profile shows your login email; logging out clears the session.
+10. Switch between Home, Orders, and Profile. Profile shows your login email; logging out clears the cart and session while saved orders remain in Firestore.
 
 Home does not navigate back to Login. Back from Details returns to Home. Cancelling checkout keeps the cart unchanged.
 
@@ -82,13 +82,15 @@ While `flutter run` is active, press **r** for hot reload, **R** for hot restart
 ```text
 lib/
 ├── main.dart                  # Initializes Firebase and starts AuthGate
+├── auth/                      # Authentication routing and errors
 ├── models/
 │   ├── food_item.dart         # One menu item
 │   ├── cart_item.dart         # A food item and its quantity
 │   └── food_order.dart        # A completed order snapshot
 ├── data/
 │   ├── menu_items.dart        # The four sample menu items
-│   └── app_session.dart       # Cart, totals, and orders for one session
+│   ├── app_session.dart       # Cart, totals, and orders for one session
+│   └── firestore_store.dart   # Profile and order persistence
 ├── screens/
 │   ├── login_screen.dart      # Validated Firebase sign-in
 │   ├── register_screen.dart   # Account creation
@@ -120,7 +122,8 @@ test/
 ├── app_session_test.dart      # Quantities, totals, order snapshots
 ├── cart_flow_test.dart        # Full shopping flow and logout
 ├── widget_test.dart           # Login, navigation, and layout checks
-└── firebase_auth_test.dart    # Auth routing, verification, and failures
+├── firebase_auth_test.dart    # Auth routing, verification, and failures
+└── firestore_store_test.dart  # Profile and order persistence
 ```
 
 **Suggested reading order:** `main.dart` → the models → `app_session.dart` → `home_screen.dart` → the other screens.
@@ -131,7 +134,7 @@ test/
 - `AppSession` uses plain lists and methods. Getters calculate the cart quantity and total with simple loops.
 - Screens use `setState` after cart changes. When a pushed screen closes, the caller refreshes its badge.
 - Checkout copies the cart into an order before clearing it, so later cart changes cannot change an old order.
-- There are no global variables, database, or extra state-management packages.
+- Firestore saves each verified student’s profile and confirmed orders. The cart uses local session state and basic Flutter state management.
 
 ### Navigation
 
