@@ -2,13 +2,17 @@ import '../models/cart_item.dart';
 import '../models/food_item.dart';
 import '../models/food_order.dart';
 
-// One student's data while the app is running. No database or backend.
+import 'firestore_store.dart';
+
+// Cart is local. Confirmed orders are saved through FirestoreStore.
 class AppSession {
   final String email;
   final List<CartItem> cart = [];
   final List<FoodOrder> orders = [];
 
-  AppSession({required this.email});
+  final FirestoreStore? store;
+
+  AppSession({required this.email, this.store});
 
   int get itemCount {
     int count = 0;
@@ -47,6 +51,22 @@ class AppSession {
 
   void removeFood(int index) {
     cart.removeAt(index);
+  }
+
+  Future<FoodOrder> submitOrder(DateTime pickupTime) async {
+    if (store == null) return placeOrder(pickupTime);
+    if (cart.isEmpty || !pickupTime.isAfter(DateTime.now())) {
+      throw StateError('Cart or pickup time is invalid');
+    }
+    final order = FoodOrder(
+      number: DateTime.now().microsecondsSinceEpoch,
+      pickupTime: pickupTime,
+      items: cart,
+    );
+    await store!.saveProfile(email);
+    await store!.saveOrder(order);
+    cart.clear();
+    return order;
   }
 
   FoodOrder placeOrder(DateTime pickupTime) {

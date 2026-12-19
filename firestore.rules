@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ownsAccount(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+    match /users/{uid} {
+      allow read: if ownsAccount(uid);
+      allow create, update: if ownsAccount(uid)
+        && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email == request.auth.token.email;
+      match /orders/{orderId} {
+        allow read: if ownsAccount(uid);
+        allow create: if ownsAccount(uid)
+          && request.resource.data.keys().hasOnly(['number', 'pickupTime', 'items'])
+          && request.resource.data.number is int
+          && request.resource.data.pickupTime is timestamp
+          && request.resource.data.pickupTime > request.time
+          && request.resource.data.items is list
+          && request.resource.data.items.size() > 0;
+      }
+    }
+  }
+}

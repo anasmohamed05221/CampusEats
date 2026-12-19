@@ -9,6 +9,8 @@ import 'package:campuseats/screens/home_screen.dart';
 import 'package:campuseats/theme/app_theme.dart';
 import 'package:campuseats/widgets/cart_button.dart';
 
+import 'test_auth.dart';
+
 void phoneSize(WidgetTester tester) {
   tester.view.physicalSize = const Size(320, 700);
   tester.view.devicePixelRatio = 1;
@@ -40,7 +42,10 @@ void main() {
   ) async {
     phoneSize(tester);
     await tester.pumpWidget(
-      MaterialApp(theme: appTheme, home: const HomeScreen()),
+      MaterialApp(
+        theme: appTheme,
+        home: HomeScreen(email: 'student@example.com', onLogout: () async {}),
+      ),
     );
     await tap(tester, find.byTooltip('Cart'));
     expect(find.text('Your cart is empty'), findsOneWidget);
@@ -80,7 +85,8 @@ void main() {
     tester,
   ) async {
     phoneSize(tester);
-    await tester.pumpWidget(const CampusEatsApp());
+    await tester.pumpWidget(CampusEatsApp(auth: TestAuth()));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextFormField).at(0),
       'team@example.com',

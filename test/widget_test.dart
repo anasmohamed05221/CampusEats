@@ -9,6 +9,8 @@ import 'package:campuseats/theme/app_theme.dart';
 import 'package:campuseats/data/menu_items.dart';
 import 'package:campuseats/screens/details_screen.dart';
 
+import 'test_auth.dart';
+
 void main() {
   testWidgets('Every menu item opens its details and returns home', (
     WidgetTester tester,
@@ -18,7 +20,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      MaterialApp(theme: appTheme, home: const HomeScreen()),
+      MaterialApp(
+        theme: appTheme,
+        home: HomeScreen(email: 'student@example.com', onLogout: () async {}),
+      ),
     );
 
     for (final item in menuItems) {
@@ -48,7 +53,8 @@ void main() {
   testWidgets('Login validates input and toggles password visibility', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CampusEatsApp());
+    await tester.pumpWidget(CampusEatsApp(auth: TestAuth()));
+    await tester.pumpAndSettle();
     final email = find.byType(TextFormField).at(0);
     final password = find.byType(TextFormField).at(1);
     final button = find.text('Log in');
@@ -110,7 +116,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      MaterialApp(theme: appTheme, home: const HomeScreen()),
+      MaterialApp(
+        theme: appTheme,
+        home: HomeScreen(email: 'student@example.com', onLogout: () async {}),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Chicken Sandwich'), findsOneWidget);
@@ -131,7 +140,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const CampusEatsApp());
+    await tester.pumpWidget(CampusEatsApp(auth: TestAuth()));
+    await tester.pumpAndSettle();
 
     final email = find.byType(TextFormField).at(0);
     final password = find.byType(TextFormField).at(1);
@@ -169,7 +179,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const CampusEatsApp());
+    await tester.pumpWidget(CampusEatsApp(auth: TestAuth()));
+    await tester.pumpAndSettle();
 
     expect(
       find.image(
